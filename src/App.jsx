@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import RunHeader from "./components/RunHeader";
 
 import { startMockRun } from "./mock/emitter";
-import TaskList from "./Components/TaskList";
-import FinalOutput from "./Components/FinalOutput";
+import TaskList from "./components/TaskList";
+import FinalOutput from "./components/FinalOutput";
 import { handleEvent } from "./handlers/eventHandler";
 
 function App() {
