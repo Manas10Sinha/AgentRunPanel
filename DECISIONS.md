@@ -1,181 +1,82 @@
-Overview:
+# 🧾 DECISIONS.md
 
-This project simulates an event-driven AI agent system that breaks down a high-level
-analytical query into multiple subtasks, executes them (in parallel where possible),
-and aggregates the results.
+## 1. Agent Thoughts
 
-The goal is not just UI rendering, but modeling how real-world distributed systems
-and AI pipelines behave — including parallel execution, dependencies, retries,
-failures, and partial outputs.
+// Decision:
+// Agent thoughts are hidden by default and can be opened when needed.
 
-1. Event-Driven Architecture
+// Why:
+// Most users (like analysts) only care about the result and main steps.
+// Showing all thoughts by default would make the UI cluttered.
+// Keeping them collapsible keeps the UI clean but still transparent.
 
-Decision:
+// When I would change this:
+// If users frequently open this section, I would show important thoughts directly.
 
-- Used an emitter → event handler → UI update flow.
+---
 
-Why:
+## 2. Parallel Task Layout
 
-- Decouples execution logic from UI
-- Makes system scalable and extensible
-- Mimics real-world systems (streaming pipelines, AI agents)
+// Decision:
+// Tasks running at the same time are grouped together and shown side-by-side.
 
-Tradeoff:
+// Why:
+// A normal vertical list would make them look sequential.
+// Grouping them visually makes it clear they are running in parallel.
 
-- Slightly harder to debug
-- Requires strict event structure
+// When I would change this:
+// If too many tasks appear in one group and the UI gets crowded,
+// I would stack them vertically instead.
 
-2. Parallel Execution via Groups
+---
 
-Decision:
+## 3. Partial Outputs
 
-- Tasks are grouped using `parallel_group`
-- Tasks in the same group run using Promise.all()
+// Decision:
+// Partial (intermediate) outputs are shown as they arrive, along with the final output.
 
-Why:
+// Why:
+// This makes the system feel live and active.
+// Users can see progress instead of waiting blindly.
 
-- Simulates concurrent execution
-- Matches distributed worker systems
-- Improves performance
+// When I would change this:
+// If partial outputs become too noisy,
+// I would collapse or summarize them.
 
-Tradeoff:
+---
 
-- Requires coordination with dependent tasks
-- Adds complexity
+## 4. Cancelled Tasks
 
-3. Dependency-Aware Execution Engine
+// Decision:
+// Cancelled tasks are shown with a neutral/yellow style, not as errors.
 
-Decision:
+// Why:
+// Cancellation is intentional, not a failure.
+// Showing it as an error would confuse users and reduce trust.
 
-- Used `depends_on` instead of hardcoding execution order
-- Built a scheduler that runs tasks only when dependencies are satisfied
+// When I would change this:
+// If users misunderstand cancellations,
+// I would add better explanation or icons.
 
-Why:
+---
 
-- Makes system data-driven
-- Supports group-level + task-level dependencies
-- Reflects DAG-based execution (real systems)
+## 5. Task Dependencies
 
-Tradeoff:
+// Decision:
+// Dependencies are shown as simple text (e.g., "Depends on: Tesla, Amazon").
 
-- More complex logic
-- Needs handling for circular dependencies
+// Why:
+// A graph would be more complex and harder to understand.
+// Simple text is enough for most users.
 
-4. Retry Logic (Fault Tolerance)
+// When I would change this:
+// If the workflow becomes more complex,
+// I would consider adding a visual dependency graph.
 
-Decision:
+---
 
-- Tasks can fail and retry (e.g., API rate limit)
+## Final Note
 
-Why:
-
-- Real systems face transient failures
-- Improves robustness
-- Demonstrates fault-tolerant design
-
-Tradeoff:
-
-- Extra state management
-- Slightly more complex lifecycle
-
-5. Intelligent Cancellation
-
-Decision:
-
-- Some tasks are cancelled intentionally (not failures)
-
-Why:
-
-- Not all tasks are required if enough data is available
-- Differentiates:
-  failure = unexpected
-  cancelled = intentional
-
-Tradeoff:
-
-- Requires clear UI communication
-
-6. Analytical Output Simulation
-
-Decision:
-
-- Outputs are written as analytical insights (not generic logs)
-
-Why:
-
-- Improves realism
-- Aligns with financial analysis use-case
-- Makes system feel like a research tool
-
-Example:
-
-- Instead of "processed successfully"
-  → "Tesla exhibits aggressive R&D scaling..."
-
-7. Event-Based Error Handling
-
-Decision:
-
-- Used events like `run_error` and `task_update: failed`
-- Did NOT rely on try/catch
-
-Why:
-
-- Keeps error handling consistent with event-driven design
-- UI reacts uniformly to failures
-- Matches distributed systems behavior
-
-Tradeoff:
-
-- Less conventional than try/catch
-
-8. System-Level Failure Handling
-
-Decision:
-
-- Added `run_error` for complete system failure
-
-Why:
-
-- Covers edge cases beyond task failures
-- Simulates real pipeline crashes
-- Improves system realism
-
-9. State Consistency
-
-Decision:
-
-- No task remains "running" after completion
-
-Why:
-
-- Ensures UI consistency
-- Avoids misleading states
-- Maintains correctness
-
-Architecture Flow:
-
-User clicks "Analyze"
-↓
-Emitter starts execution
-↓
-Events emitted (task_spawned, tool_call, etc.)
-↓
-Event handler updates state
-↓
-React UI re-renders
-
-What This Project Demonstrates:
-
-- Event-driven architecture
-- Parallel execution
-- Dependency resolution
-- Retry + cancellation handling
-- System-level failure handling
-- Real-time UI updates
-
-Final Note:
-
-This is not just a frontend project.
-It is a simulation of a distributed AI execution system,
-focusing on system design, correctness, and realistic behavior.
+// The goal of this UI is to make a complex system easy to understand.
+// I focused on clarity, simplicity, and showing the system behavior
+// without overwhelming the user.
